@@ -79,7 +79,14 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 DATABASES = {
-    'default': env.db('DATABASE_URL'),
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': env('DB_NAME', default='portfel_db'),
+        'USER': env('DB_USER', default='portfel_user'),
+        'PASSWORD': env('DB_PASSWORD', default='portfel_password'),
+        'HOST': env('DB_HOST', default='localhost'),
+        'PORT': env('DB_PORT', default='5432'),
+    }
 }
 
 AUTH_USER_MODEL = 'users.User'
