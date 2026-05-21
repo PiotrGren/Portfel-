@@ -80,5 +80,7 @@ jobs:
           context: ./apps/frontend
           file: ./apps/frontend/Dockerfile
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          # Tag celujący prosto do Twojego Artifact Registry
           tags: europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/portfel-repo/portfel-frontend:latest
+          # DODANE: Przekazanie adresu backendu do procesu budowy Next.js!
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
