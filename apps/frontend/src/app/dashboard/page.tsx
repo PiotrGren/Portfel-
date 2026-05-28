@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { SignOutButton } from "@/common/components/auth/authButtons/signOutButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { FaWallet, FaArrowUp, FaArrowDown, FaPlus } from "react-icons/fa";
+import { FaWallet, FaArrowUp, FaArrowDown, FaPlus, FaList, FaChartBar } from "react-icons/fa";
 
 // Interfejsy danych na podstawie kontraktu API
 interface Wallet {
@@ -69,12 +69,26 @@ export default async function DashboardPage() {
                         </h1>
                         <p className="text-zinc-400">Oto bieżące podsumowanie Twoich finansów.</p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
+                        <Link 
+                            href="/dashboard/statistics"
+                            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all border border-zinc-700 hidden md:flex"
+                            title="Statystyki"
+                        >
+                            <FaChartBar />
+                        </Link>
+                        <Link 
+                            href="/dashboard/categories"
+                            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all border border-zinc-700 hidden md:flex"
+                            title="Kategorie"
+                        >
+                            <FaList />
+                        </Link>
                         <Link 
                             href="/dashboard/transactions/new"
                             className="bg-[#B266FF] hover:bg-[#9b4de0] text-zinc-950 font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-[#B266FF]/20 transition-all"
                         >
-                            <FaPlus /> Dodaj transakcję
+                            <FaPlus /> <span className="hidden sm:inline">Dodaj</span>
                         </Link>
                         <SignOutButton />
                     </div>

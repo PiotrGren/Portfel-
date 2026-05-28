@@ -189,3 +189,13 @@ class MonthlyReportView(APIView):
             'net_savings': total_income - total_expense,
             'breakdown': category_breakdown
         }, status=status.HTTP_200_OK)
+
+class CategoryDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+    def delete(self, request, pk):
+        try:
+            category = Category.objects.get(pk=pk, user=request.user)
+            category.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except Category.DoesNotExist:
+            return Response({'detail': 'Kategoria nie istnieje lub brak dostępu.'}, status=status.HTTP_404_NOT_FOUND)
