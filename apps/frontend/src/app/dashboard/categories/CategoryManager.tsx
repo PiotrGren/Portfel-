@@ -74,12 +74,13 @@ export default function CategoryManager({ initialCategories }: Props) {
             });
             
             router.refresh();
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
-            if (err.response?.status === 404 || err.response?.status === 405) {
-                setError('Usuwanie nie powiodło się. Backend nie obsługuje jeszcze tej operacji.');
+            const error = err as { response?: { status?: number } };
+            if (error.response?.status === 404 || error.response?.status === 405) {
+                setError('Usuwanie nie powiodlo sie. Backend nie obsluguje jeszcze tej operacji.');
             } else {
-                setError('Wystąpił błąd podczas usuwania kategorii.');
+                setError('Wystapil blad podczas usuwania kategorii.');
             }
         }
     };

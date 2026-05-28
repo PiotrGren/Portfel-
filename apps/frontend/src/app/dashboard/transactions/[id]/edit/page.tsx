@@ -38,7 +38,7 @@ export default async function EditTransactionPage({ params }: PageProps) {
     const transactions = await transactionsRes.json();
     const categories = await categoriesRes.json();
 
-    const transaction = transactions.find((t: any) => t.id === parseInt(id));
+    const transaction = transactions.find((t: { id: number }) => t.id === parseInt(id));
 
     if (!transaction) {
         redirect("/dashboard/transactions?error=not_found");
