@@ -68,9 +68,9 @@ export default function LoginPage() {
             const api = getApiClient();
             
             // Definiujemy twardy adres bazowy, uciekając z zasięgu NextAuth
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+            // const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
-            const res = await api.post<Record<string, string>, { access: string }>(`${backendUrl}/api/auth/login/`, { 
+            const res = await api.post<Record<string, string>, { access: string }>('/api/auth/login/', { 
                 email: email1, 
                 password: password1 
             });
@@ -94,9 +94,6 @@ export default function LoginPage() {
         try {
             const api = getApiClient();
             
-            // Definiujemy twardy adres bazowy
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
-            
             const payload = {
                 email: email1,
                 password: password1,
@@ -109,7 +106,7 @@ export default function LoginPage() {
                 alt_email: altEmail
             };
 
-            await api.post(`${backendUrl}/api/auth/register/`, payload);
+            await api.post('/api/auth/register/', payload);
             
             alert("Konto utworzone pomyślnie. Możesz się zalogować.");
             setView('login');
