@@ -69,7 +69,6 @@ export default function RecurringManager({ initialPlans, categories, currency }:
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
             const payload = {
                 category: parseInt(formData.category),
@@ -81,7 +80,7 @@ export default function RecurringManager({ initialPlans, categories, currency }:
                 description: formData.description
             };
 
-            await api.post(`${backendUrl}/api/finances/recurring/`, payload, {
+            await api.post('/api/finances/recurring/', payload, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
 
@@ -100,9 +99,8 @@ export default function RecurringManager({ initialPlans, categories, currency }:
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
-            await api.delete(`${backendUrl}/api/finances/recurring/${id}/`, {
+            await api.delete(`/api/finances/recurring/${id}/`, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
             

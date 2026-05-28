@@ -9,7 +9,7 @@ export default async function RecurringPage() {
         redirect("/auth/login");
     }
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
     const fetchOptions = {
         headers: {
             'Authorization': `Bearer ${session.accessToken}`,
@@ -19,9 +19,9 @@ export default async function RecurringPage() {
     };
 
     const [recurringRes, categoriesRes, walletRes] = await Promise.all([
-        fetch(`${API_URL}/api/finances/recurring/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/categories/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/wallet/`, fetchOptions)
+        fetch('/api/finances/recurring/', fetchOptions),
+        fetch('/api/finances/categories/', fetchOptions),
+        fetch('/api/finances/wallet/', fetchOptions)
     ]);
 
     if (!recurringRes.ok || !categoriesRes.ok) {

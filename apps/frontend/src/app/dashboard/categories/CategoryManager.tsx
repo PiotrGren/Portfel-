@@ -46,9 +46,8 @@ export default function CategoryManager({ initialCategories }: Props) {
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
-            
-            await api.post(`${backendUrl}/api/finances/categories/`, formData, {
+
+            await api.post('/api/finances/categories/', formData, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
 
@@ -67,9 +66,8 @@ export default function CategoryManager({ initialCategories }: Props) {
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
-            await api.delete(`${backendUrl}/api/finances/categories/${id}/`, {
+            await api.delete(`/api/finances/categories/${id}/`, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
             

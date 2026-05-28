@@ -34,7 +34,7 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
     const month = resolvedParams.month || (currentDate.getMonth() + 1).toString();
     const year = resolvedParams.year || currentDate.getFullYear().toString();
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     const fetchOptions = {
         headers: {
@@ -45,8 +45,8 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
     };
 
     const [reportRes, walletRes] = await Promise.all([
-        fetch(`${API_URL}/api/finances/report/?month=${month}&year=${year}`, fetchOptions),
-        fetch(`${API_URL}/api/finances/wallet/`, fetchOptions)
+        fetch(`/api/finances/report/?month=${month}&year=${year}`, fetchOptions),
+        fetch('/api/finances/wallet/', fetchOptions)
     ]);
 
     if (!reportRes.ok) {

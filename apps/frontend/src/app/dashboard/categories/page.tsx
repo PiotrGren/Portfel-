@@ -9,7 +9,7 @@ export default async function CategoriesPage() {
         redirect("/auth/login");
     }
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     const fetchOptions = {
         headers: {
@@ -19,7 +19,7 @@ export default async function CategoriesPage() {
         cache: 'no-store' as RequestCache
     };
 
-    const res = await fetch(`${API_URL}/api/finances/categories/`, fetchOptions);
+    const res = await fetch('/api/finances/categories/', fetchOptions);
 
     if (!res.ok) {
         redirect("/dashboard?error=categories_fetch_failed");

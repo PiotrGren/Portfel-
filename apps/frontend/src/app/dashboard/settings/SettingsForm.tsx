@@ -47,7 +47,6 @@ export default function SettingsForm({ initialData }: Props) {
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
             // PATCH pozwala wysłać tylko te pola, które chcemy zaktualizować
             const payload = {
@@ -56,7 +55,7 @@ export default function SettingsForm({ initialData }: Props) {
                 preferred_currency: parseInt(formData.preferred_currency.toString())
             };
 
-            await api.patch(`${backendUrl}/api/auth/me/`, payload, {
+            await api.patch('/api/auth/me/', payload, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
 
