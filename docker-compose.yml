@@ -28,8 +28,9 @@ services:
       # Podłączamy się do kontenera "db" używając danych zdefiniowanych wyżej
       - DATABASE_URL=postgres://portfel_user:portfel_password@db:5432/portfel_db
       # Tutaj później dodamy klucze do JWT (np. SECRET_KEY)
+      - SECRET_KEY=django-insecure-test-key-zxcvbnm123456
     ports:
-      - "8000:8000"
+      - "8000:8080"
     depends_on:
       - db
     # Opcjonalnie: montowanie kodu na żywo, aby zmiany w src/ od razu odświeżały serwer
@@ -43,8 +44,12 @@ services:
       dockerfile: Dockerfile
     container_name: portfel_frontend
     restart: unless-stopped
+    # Wczytuje secret keys Google, Microsoft, itp.
+    env_file:
+      - ./apps/frontend/.env.local
     environment:
       # Frontend po stronie serwera uderza bezpośrednio do kontenera "backend"
+      - AUTH_TRUST_HOST=True
       - NEXT_PUBLIC_API_URL=http://localhost:8000
       # Tutaj później dodamy zmienne dla Auth.js (np. AUTH_SECRET, GITHUB_ID itp.)
     ports:
