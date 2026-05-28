@@ -67,15 +67,14 @@ export default function LoginPage() {
         try {
             const api = getApiClient();
             
-            // Definiujemy <T, R>: 
-            // T (any) - pozwalamy wysłać dowolny obiekt (email, password)
-            // R - określamy, że z serwera wróci obiekt { access: string }
-            const res = await api.post<Record<string, string>, { access: string }>('/api/auth/login/', { 
+            // Definiujemy twardy adres bazowy, uciekając z zasięgu NextAuth
+            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+            
+            const res = await api.post<Record<string, string>, { access: string }>(`${backendUrl}/api/auth/login/`, { 
                 email: email1, 
                 password: password1 
             });
             
-            // Axios zawsze zawija odpowiedź w obiekt, dlatego używamy res.data.access
             await signIn('credentials', { 
                 access_token: res.data.access, 
                 callbackUrl: '/dashboard' 
@@ -94,7 +93,10 @@ export default function LoginPage() {
 
         try {
             const api = getApiClient();
-            // Tworzymy payload z danymi
+            
+            // Definiujemy twardy adres bazowy
+            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+            
             const payload = {
                 email: email1,
                 password: password1,
@@ -107,15 +109,14 @@ export default function LoginPage() {
                 alt_email: altEmail
             };
 
-            await api.post('/api/auth/register/', payload);
+            await api.post(`${backendUrl}/api/auth/register/`, payload);
             
-            // Po sukcesie wracamy na logowanie i czyścimy błędy
             alert("Konto utworzone pomyślnie. Możesz się zalogować.");
             setView('login');
             setEmail1('');
             setPassword1('');
             setPassword2('');
-        }catch (err: unknown) {
+        } catch (err: unknown) {
             const error = normalizeAPIClientError(err);
             setGlobalError(error.message);
         }

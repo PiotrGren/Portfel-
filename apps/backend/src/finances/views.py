@@ -199,3 +199,13 @@ class CategoryDetailView(APIView):
             return Response(status=status.HTTP_204_NO_CONTENT)
         except Category.DoesNotExist:
             return Response({'detail': 'Kategoria nie istnieje lub brak dostępu.'}, status=status.HTTP_404_NOT_FOUND)
+        
+class RecurringPlanDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+    def delete(self, request, pk):
+        try:
+            plan = RecurringPlan.objects.get(pk=pk, wallet=request.user.wallet)
+            plan.delete() # Lub plan.is_active = False, zależnie jak wolisz
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except RecurringPlan.DoesNotExist:
+            return Response({'detail': 'Plan nie istnieje.'}, status=status.HTTP_404_NOT_FOUND)

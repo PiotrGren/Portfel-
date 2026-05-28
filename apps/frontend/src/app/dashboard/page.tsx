@@ -1,9 +1,10 @@
 import { auth } from "@/auth";
+import { cookies } from "next/headers";
 import { SignOutButton } from "@/common/components/auth/authButtons/signOutButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { FaWallet, FaArrowUp, FaArrowDown, FaPlus, FaList, FaChartBar } from "react-icons/fa";
-
+import { FaWallet, FaArrowUp, FaArrowDown, FaPlus, FaList, FaChartBar, FaSync, FaCog } from "react-icons/fa";
+import WalletInitForm from "./WalletInitForm";
 // Interfejsy danych na podstawie kontraktu API
 interface Wallet {
     current_balance: string;
@@ -57,6 +58,23 @@ export default async function DashboardPage() {
     const walletData: Wallet | null = walletRes.ok ? await walletRes.json() : null;
     const transactionsData: Transaction[] = transactionsRes.ok ? await transactionsRes.json() : [];
 
+    const cookieStore = await cookies();
+    const isInitializedCookie = cookieStore.get("wallet_initialized")?.value === "true";
+
+    // Użytkownik jest "nowy", jeśli ma 0 zł na koncie, 0 transakcji i nie widział ekranu powitalnego
+    const isBrandNewAccount = walletData && parseFloat(walletData.current_balance) === 0 && transactionsData.length === 0 && !isInitializedCookie;
+
+    if (!walletData || isBrandNewAccount) {
+        return (
+            <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-8 flex flex-col">
+                <div className="flex justify-end max-w-6xl w-full mx-auto mb-4">
+                    <SignOutButton />
+                </div>
+                <WalletInitForm />
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-8">
             <div className="max-w-6xl mx-auto space-y-8">
@@ -78,6 +96,13 @@ export default async function DashboardPage() {
                             <FaChartBar />
                         </Link>
                         <Link 
+                            href="/dashboard/recurring"
+                            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all border border-zinc-700 hidden lg:flex"
+                            title="Subskrypcje i raty"
+                        >
+                            <FaSync />
+                        </Link>
+                        <Link 
                             href="/dashboard/categories"
                             className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all border border-zinc-700 hidden md:flex"
                             title="Kategorie"
@@ -89,6 +114,13 @@ export default async function DashboardPage() {
                             className="bg-[#B266FF] hover:bg-[#9b4de0] text-zinc-950 font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-[#B266FF]/20 transition-all"
                         >
                             <FaPlus /> <span className="hidden sm:inline">Dodaj</span>
+                        </Link>
+                        <Link 
+                            href="/dashboard/settings"
+                            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 p-3 rounded-xl flex items-center transition-all border border-zinc-700"
+                            title="Ustawienia konta"
+                        >
+                            <FaCog />
                         </Link>
                         <SignOutButton />
                     </div>
