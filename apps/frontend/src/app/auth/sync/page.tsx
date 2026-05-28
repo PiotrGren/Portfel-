@@ -40,9 +40,9 @@ export default function SyncPage() {
                 //    token: session.accessToken as string
                 //});
                 // Wymuszamy bezpośredni strzał do Django, aby NextAuth nie przechwycił zapytania
-                const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+                //const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
-                const res = await api.post<Record<string, string>, { access: string }>(`${backendUrl}/api/auth/sso/sync/`, {
+                const res = await api.post<Record<string, string>, { access: string }>('/api/auth/sso/sync/', {
                     provider: backendProvider,
                     token: session.accessToken as string
                 });
