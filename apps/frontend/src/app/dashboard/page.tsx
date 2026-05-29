@@ -30,7 +30,7 @@ export default async function DashboardPage() {
     }
 
     // Omijamy cache Next.js i wymuszamy strzał bezpośrednio do kontenera Django
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     // Konfiguracja nagłówków do Fetch API
     const fetchOptions = {
@@ -43,9 +43,9 @@ export default async function DashboardPage() {
 
     // 2. Równoległe pobieranie danych z Django (Profil, Portfel, Transakcje)
     const [profileRes, walletRes, transactionsRes] = await Promise.all([
-        fetch(`${API_URL}/api/auth/me/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/wallet/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/transactions/`, fetchOptions)
+        fetch('/api/auth/me/', fetchOptions),
+        fetch('/api/finances/wallet/', fetchOptions),
+        fetch('/api/finances/transactions/', fetchOptions)
     ]);
 
     // Weryfikacja sesji

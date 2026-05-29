@@ -20,9 +20,8 @@ export default function WalletInitForm() {
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
-            await api.post(`${backendUrl}/api/finances/wallet/`, {
+            await api.post('/api/finances/wallet/', {
                 current_balance: parseFloat(balance)
             }, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }

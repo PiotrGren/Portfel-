@@ -58,9 +58,8 @@ export default function TransactionForm({ categories, walletId }: Props) {
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
-            await api.post(`${backendUrl}/api/finances/transactions/`, {
+            await api.post('/api/finances/transactions/', {
                 ...formData,
                 category: parseInt(formData.category),
                 wallet: walletId

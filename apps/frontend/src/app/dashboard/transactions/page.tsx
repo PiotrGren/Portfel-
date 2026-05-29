@@ -24,7 +24,7 @@ export default async function TransactionsPage() {
         redirect("/auth/login");
     }
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     const fetchOptions = {
         headers: {
@@ -35,8 +35,8 @@ export default async function TransactionsPage() {
     };
 
     const [transactionsRes, walletRes] = await Promise.all([
-        fetch(`${API_URL}/api/finances/transactions/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/wallet/`, fetchOptions)
+        fetch('/api/finances/transactions/', fetchOptions),
+        fetch('/api/finances/wallet/', fetchOptions)
     ]);
 
     if (!transactionsRes.ok) {

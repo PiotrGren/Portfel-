@@ -17,9 +17,8 @@ export default function DeleteTransactionButton({ id }: { id: number }) {
         setIsDeleting(true);
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             
-            await api.delete(`${backendUrl}/api/finances/transactions/${id}/`, {
+            await api.delete(`/api/finances/transactions/${id}/`, {
                 headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
             

@@ -65,12 +65,11 @@ export default function EditTransactionForm({ categories, initialData }: Props) 
 
         try {
             const api = getApiClient();
-            const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
             const config = { headers: { 'Authorization': `Bearer ${session?.accessToken}` } };
 
-            await api.delete(`${backendUrl}/api/finances/transactions/${initialData.id}/`, config);
+            await api.delete(`/api/finances/transactions/${initialData.id}/`, config);
 
-            await api.post(`${backendUrl}/api/finances/transactions/`, {
+            await api.post('/api/finances/transactions/', {
                 ...formData,
                 category: parseInt(formData.category),
                 wallet: initialData.wallet

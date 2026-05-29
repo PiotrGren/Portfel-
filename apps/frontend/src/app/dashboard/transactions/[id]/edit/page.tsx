@@ -16,7 +16,7 @@ export default async function EditTransactionPage({ params }: PageProps) {
     const resolvedParams = await params;
     const id = resolvedParams.id;
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     const fetchOptions = {
         headers: {
@@ -27,8 +27,8 @@ export default async function EditTransactionPage({ params }: PageProps) {
     };
 
     const [transactionsRes, categoriesRes] = await Promise.all([
-        fetch(`${API_URL}/api/finances/transactions/`, fetchOptions),
-        fetch(`${API_URL}/api/finances/categories/`, fetchOptions)
+        fetch('/api/finances/transactions/', fetchOptions),
+        fetch('/api/finances/categories/', fetchOptions)
     ]);
 
     if (!transactionsRes.ok || !categoriesRes.ok) {

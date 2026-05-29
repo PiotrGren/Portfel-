@@ -9,7 +9,7 @@ export default async function SettingsPage() {
         redirect("/auth/login");
     }
 
-    const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
     const fetchOptions = {
         headers: {
             'Authorization': `Bearer ${session.accessToken}`,
@@ -18,7 +18,7 @@ export default async function SettingsPage() {
         cache: 'no-store' as RequestCache
     };
 
-    const profileRes = await fetch(`${API_URL}/api/auth/me/`, fetchOptions);
+    const profileRes = await fetch('/api/auth/me/', fetchOptions);
 
     if (!profileRes.ok) {
         return (
