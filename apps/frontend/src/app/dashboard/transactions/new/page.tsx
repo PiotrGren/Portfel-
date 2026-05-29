@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import TransactionForm from "./TransactionForm";
+import { getApiClient } from "@/common/config/axios/axios.instance";
 
 export default async function NewTransactionPage() {
     const session = await auth();
@@ -9,27 +10,26 @@ export default async function NewTransactionPage() {
         redirect("/auth/login");
     }
 
-    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    const api = getApiClient();
+    let categories = [];
+    let wallet: any = null;
 
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache
-    };
+    try {
+        const config = {
+            headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        };
 
-    const [categoriesRes, walletRes] = await Promise.all([
-        fetch('/api/finances/categories/', fetchOptions),
-        fetch('/api/finances/wallet/', fetchOptions)
-    ]);
+        const [categoriesRes, walletRes] = await Promise.all([
+            api.get('/api/finances/categories/', config),
+            api.get('/api/finances/wallet/', config)
+        ]);
 
-    if (!categoriesRes.ok) {
+        categories = categoriesRes.data as any[];
+        wallet = walletRes.data as any;
+    } catch (err) {
+        console.error(err);
         redirect("/dashboard?error=categories_fetch_failed");
     }
-
-    const categories = await categoriesRes.json();
-    const wallet = walletRes.ok ? await walletRes.json() : null;
 
     let walletId = null;
     if (wallet) {

@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { getApiClient } from "@/common/config/axios/axios.instance";
 
 interface BreakdownItem {
     category__name: string;
@@ -34,22 +35,24 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
     const month = resolvedParams.month || (currentDate.getMonth() + 1).toString();
     const year = resolvedParams.year || currentDate.getFullYear().toString();
 
-    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    const api = getApiClient();
+    let report: ReportData;
+    let wallet: any = null;
 
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache
-    };
+    try {
+        const config = {
+            headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        };
 
-    const [reportRes, walletRes] = await Promise.all([
-        fetch(`/api/finances/report/?month=${month}&year=${year}`, fetchOptions),
-        fetch('/api/finances/wallet/', fetchOptions)
-    ]);
+        const [reportRes, walletRes] = await Promise.all([
+            api.get(`/api/finances/report/?month=${month}&year=${year}`, config),
+            api.get('/api/finances/wallet/', config)
+        ]);
 
-    if (!reportRes.ok) {
+        report = reportRes.data as ReportData;
+        wallet = walletRes.data as any;
+    } catch (err) {
+        console.error(err);
         return (
             <div className="min-h-screen bg-zinc-950 text-zinc-100 p-8 flex items-center justify-center">
                 <p className="text-red-400 border border-red-500/50 bg-red-500/10 p-4 rounded-xl">
@@ -58,9 +61,6 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
             </div>
         );
     }
-
-    const report: ReportData = await reportRes.json();
-    const wallet = walletRes.ok ? await walletRes.json() : null;
     const currency = wallet?.currency_symbol || 'PLN';
 
     const expensesBreakdown = report.breakdown.filter(item => item.type === 'EXPENSE');
