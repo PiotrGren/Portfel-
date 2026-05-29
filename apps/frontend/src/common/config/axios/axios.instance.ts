@@ -17,7 +17,7 @@ export const getAxiosClient = () => {
 export class APIClient {
     constructor(
         private readonly client: AxiosInstance = getAxiosClient(),
-        private readonly serverUrl: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
+        private readonly serverUrl: string = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000",
         private readonly accessTokenFromServer?: string
     ) {
         attachInterceptors(this.client, {
@@ -78,10 +78,10 @@ let globalApiClient: APIClient | null = null;
 
 export const getApiClient = (opts?: GetApiClientOptions) => {
     if (typeof window === "undefined") {
-        return new APIClient(getAxiosClient(), process.env.NEXT_PUBLIC_API_URL, opts?.accessToken);
+        return new APIClient(getAxiosClient(), process.env.NEXT_PUBLIC_API_BASE_URL, opts?.accessToken);
     }
     if (!globalApiClient) {
-        globalApiClient = new APIClient(getAxiosClient(), process.env.NEXT_PUBLIC_API_URL);
+        globalApiClient = new APIClient(getAxiosClient(), process.env.NEXT_PUBLIC_API_BASE_URL);
     }
     return globalApiClient;
 };
