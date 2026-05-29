@@ -12,13 +12,11 @@ export default async function CategoriesPage() {
         redirect("/auth/login");
     }
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let categories: Category[] = [];
 
     try {
-        const res = await api.get('/api/finances/categories/', {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        });
+        const res = await api.get('/api/finances/categories/');
         categories = res.data as Category[];
     } catch (error) {
         console.error(error);

@@ -60,19 +60,19 @@ export default async function DashboardPage() {
     //    redirect("/auth/login?session_expired=true");
     //}
     // Inicjalizacja klienta Axios
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
 
     let userData: UserProfile = {};
     let walletData: Wallet | null = null;
     let transactionsData: Transaction[] = [];
 
     try {
-        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+        // const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [profileRes, walletRes, transactionsRes] = await Promise.all([
-            api.get('/api/auth/me/', config),
-            api.get('/api/finances/wallet/', config),
-            api.get('/api/finances/transactions/', config)
+            api.get('/api/auth/me/'),
+            api.get('/api/finances/wallet/'),
+            api.get('/api/finances/transactions/')
         ]);
 
         userData = profileRes.data as UserProfile;

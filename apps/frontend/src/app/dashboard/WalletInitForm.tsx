@@ -19,12 +19,10 @@ export default function WalletInitForm() {
         setError(null);
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
 
             await api.post('/api/finances/wallet/', {
                 current_balance: parseFloat(balance)
-            }, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
             });
             // Dodajemy ciastko, aby aplikacja wiedziała, że onboarding został zakończony
             document.cookie = "wallet_initialized=true; path=/; max-age=31536000";

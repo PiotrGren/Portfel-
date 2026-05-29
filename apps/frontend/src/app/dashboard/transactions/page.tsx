@@ -25,18 +25,18 @@ export default async function TransactionsPage() {
         redirect("/auth/login");
     }
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let transactions: Transaction[] = [];
     let wallet: Wallet | null = null;
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        // const config = {
+        //     headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        // };
 
         const [transactionsRes, walletRes] = await Promise.all([
-            api.get('/api/finances/transactions/', config),
-            api.get('/api/finances/wallet/', config)
+            api.get('/api/finances/transactions/'),
+            api.get('/api/finances/wallet/')
         ]);
 
         transactions = transactionsRes.data as Transaction[];

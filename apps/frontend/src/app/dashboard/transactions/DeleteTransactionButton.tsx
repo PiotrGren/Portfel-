@@ -16,11 +16,9 @@ export default function DeleteTransactionButton({ id }: { id: number }) {
         
         setIsDeleting(true);
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
             
-            await api.delete(`/api/finances/transactions/${id}/`, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.delete(`/api/finances/transactions/${id}/`);
             
             router.refresh(); // Odświeża tabelę po usunięciu
         } catch (err) {

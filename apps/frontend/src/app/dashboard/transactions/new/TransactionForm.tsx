@@ -57,16 +57,12 @@ export default function TransactionForm({ categories, walletId }: Props) {
         setError(null);
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
 
             await api.post('/api/finances/transactions/', {
                 ...formData,
                 category: parseInt(formData.category),
                 wallet: walletId
-            }, {
-                headers: {
-                    'Authorization': `Bearer ${session?.accessToken}`
-                }
             });
 
             router.push('/dashboard');

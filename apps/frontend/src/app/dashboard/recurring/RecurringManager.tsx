@@ -68,7 +68,7 @@ export default function RecurringManager({ initialPlans, categories, currency }:
         setError(null);
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
             
             const payload = {
                 category: parseInt(formData.category),
@@ -80,9 +80,7 @@ export default function RecurringManager({ initialPlans, categories, currency }:
                 description: formData.description
             };
 
-            await api.post('/api/finances/recurring/', payload, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.post('/api/finances/recurring/', payload);
 
             setFormData(prev => ({ ...prev, amount: '', description: '', has_end_date: false, end_date: '' }));
             router.refresh();
@@ -98,11 +96,9 @@ export default function RecurringManager({ initialPlans, categories, currency }:
         if (!confirm('Czy na pewno chcesz usunąć/anulować ten plan?')) return;
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
             
-            await api.delete(`/api/finances/recurring/${id}/`, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.delete(`/api/finances/recurring/${id}/`);
             
             router.refresh();
         } catch (err: unknown) {

@@ -9,10 +9,11 @@ export function setCachedAccessToken(token: string | null, ttlMs = 60_000) {
 }
 
 export async function getClientAccessToken(): Promise<string | null> {
+    // Jeśli jesteśmy na serwerze, nie mamy dostępu do sesji przez przeglądarkowe API
+    if (typeof window === "undefined") return null;
+
     if (cachedAccessToken && Date.now() < cacheUntil) return cachedAccessToken;
 
-    // Używamy dynamicznego importu, bo getClientAccessToken będzie 
-    // wywoływane przez Axios, który nie wie o komponentach React
     const mod = await import("next-auth/react");
     const session = (await mod.getSession()) as Session | null;
     const token = session?.accessToken ?? null;

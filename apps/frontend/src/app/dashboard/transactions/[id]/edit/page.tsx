@@ -20,16 +20,16 @@ export default async function EditTransactionPage({ params }: PageProps) {
     const resolvedParams = await params;
     const id = resolvedParams.id;
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let transactions: TransactionData[] = [];
     let categories: Category[] = [];
 
     try {
-        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+        // const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [transactionsRes, categoriesRes] = await Promise.all([
-            api.get('/api/finances/transactions/', config),
-            api.get('/api/finances/categories/', config)
+            api.get('/api/finances/transactions/'),
+            api.get('/api/finances/categories/')
         ]);
 
         transactions = transactionsRes.data as TransactionData[];

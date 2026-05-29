@@ -37,16 +37,16 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
     const month = resolvedParams.month || (currentDate.getMonth() + 1).toString();
     const year = resolvedParams.year || currentDate.getFullYear().toString();
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let report: ReportData;
     let wallet: Wallet | null = null;
 
     try {
-        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+        // const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [reportRes, walletRes] = await Promise.all([
-            api.get(`/api/finances/report/?month=${month}&year=${year}`, config),
-            api.get('/api/finances/wallet/', config)
+            api.get(`/api/finances/report/?month=${month}&year=${year}`),
+            api.get('/api/finances/wallet/')
         ]);
 
         report = reportRes.data as ReportData;

@@ -64,16 +64,16 @@ export default function EditTransactionForm({ categories, initialData }: Props) 
         setError(null);
 
         try {
-            const api = getApiClient();
-            const config = { headers: { 'Authorization': `Bearer ${session?.accessToken}` } };
+            const api = getApiClient({accessToken: session?.accessToken});
+            // const config = { headers: { 'Authorization': `Bearer ${session?.accessToken}` } };
 
-            await api.delete(`/api/finances/transactions/${initialData.id}/`, config);
+            await api.delete(`/api/finances/transactions/${initialData.id}/`);
 
             await api.post('/api/finances/transactions/', {
                 ...formData,
                 category: parseInt(formData.category),
                 wallet: initialData.wallet
-            }, config);
+            });
 
             router.push('/dashboard/transactions');
             router.refresh();

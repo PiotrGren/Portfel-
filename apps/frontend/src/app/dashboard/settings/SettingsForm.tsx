@@ -46,7 +46,7 @@ export default function SettingsForm({ initialData }: Props) {
         setSuccessMsg(null);
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
             
             // PATCH pozwala wysłać tylko te pola, które chcemy zaktualizować
             const payload = {
@@ -55,9 +55,7 @@ export default function SettingsForm({ initialData }: Props) {
                 preferred_currency: parseInt(formData.preferred_currency.toString())
             };
 
-            await api.patch('/api/auth/me/', payload, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.patch('/api/auth/me/', payload);
 
             setSuccessMsg('Profil został pomyślnie zaktualizowany.');
             router.refresh();

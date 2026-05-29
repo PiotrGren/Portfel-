@@ -13,16 +13,16 @@ export default async function NewTransactionPage() {
         redirect("/auth/login");
     }
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let categories: Category[] = [];
     let wallet: Wallet | Wallet[] | null = null;
 
     try {
-        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+        //const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [categoriesRes, walletRes] = await Promise.all([
-            api.get('/api/finances/categories/', config),
-            api.get('/api/finances/wallet/', config)
+            api.get('/api/finances/categories/'),
+            api.get('/api/finances/wallet/')
         ]);
 
         categories = categoriesRes.data as Category[];

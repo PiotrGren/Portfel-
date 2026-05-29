@@ -14,18 +14,18 @@ export default async function RecurringPage() {
         redirect("/auth/login");
     }
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let plans: RecurringPlan[] = [];
     let categories: Category[] = [];
     let wallet: Wallet | null = null;
 
     try {
-        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+        // const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [recurringRes, categoriesRes, walletRes] = await Promise.all([
-            api.get('/api/finances/recurring/', config),
-            api.get('/api/finances/categories/', config),
-            api.get('/api/finances/wallet/', config)
+            api.get('/api/finances/recurring/'),
+            api.get('/api/finances/categories/'),
+            api.get('/api/finances/wallet/')
         ]);
 
         plans = recurringRes.data as RecurringPlan[];

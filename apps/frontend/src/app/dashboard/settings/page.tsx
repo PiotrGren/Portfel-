@@ -12,13 +12,11 @@ export default async function SettingsPage() {
         redirect("/auth/login");
     }
 
-    const api = getApiClient();
+    const api = getApiClient({ accessToken: session.accessToken });
     let profileData: UserProfile;
 
     try {
-        const res = await api.get('/api/auth/me/', {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        });
+        const res = await api.get('/api/auth/me/');
         profileData = res.data as UserProfile;
     } catch (err) {
         console.error(err);

@@ -45,11 +45,9 @@ export default function CategoryManager({ initialCategories }: Props) {
         setError(null);
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
 
-            await api.post('/api/finances/categories/', formData, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.post('/api/finances/categories/', formData);
 
             setFormData({ name: '', type: 'EXPENSE' });
             router.refresh();
@@ -65,11 +63,9 @@ export default function CategoryManager({ initialCategories }: Props) {
         if (!confirm('Czy na pewno chcesz usunąć tę kategorię? Przypisane do niej transakcje mogą utracić powiązanie.')) return;
 
         try {
-            const api = getApiClient();
+            const api = getApiClient({ accessToken: session?.accessToken });
             
-            await api.delete(`/api/finances/categories/${id}/`, {
-                headers: { 'Authorization': `Bearer ${session?.accessToken}` }
-            });
+            await api.delete(`/api/finances/categories/${id}/`);
             
             router.refresh();
         } catch (err: unknown) {

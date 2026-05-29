@@ -18,7 +18,7 @@ export class APIClient {
     constructor(
         private readonly client: AxiosInstance = getAxiosClient(),
         private readonly serverUrl: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
-        private readonly accessTokenFromServer?: string
+        private readonly accessTokenFromServer?: string // Token przekazany ręcznie
     ) {
         attachInterceptors(this.client, {
             getAccessToken: async () => {
