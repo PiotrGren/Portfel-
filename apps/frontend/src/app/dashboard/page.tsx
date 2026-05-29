@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { FaWallet, FaArrowUp, FaArrowDown, FaPlus, FaList, FaChartBar, FaSync, FaCog } from "react-icons/fa";
 import WalletInitForm from "./WalletInitForm";
+import { getApiClient } from "@/common/config/axios/axios.instance";
 // Interfejsy danych na podstawie kontraktu API
 interface Wallet {
     current_balance: string;
@@ -21,6 +22,12 @@ interface Transaction {
     category_name?: string;
 }
 
+interface UserProfile {
+    first_name?: string;
+    nickname?: string;
+    email?: string;
+}
+
 export default async function DashboardPage() {
     // 1. Autoryzacja na poziomie serwera
     const session = await auth();
@@ -33,30 +40,52 @@ export default async function DashboardPage() {
     //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
 
     // Konfiguracja nagłówków do Fetch API
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache // Wymuszamy zawsze świeże dane
-    };
+    //const fetchOptions = {
+    //    headers: {
+    //        'Authorization': `Bearer ${session.accessToken}`,
+    //        'Content-Type': 'application/json'
+    //    },
+    //    cache: 'no-store' as RequestCache // Wymuszamy zawsze świeże dane
+    //};
 
     // 2. Równoległe pobieranie danych z Django (Profil, Portfel, Transakcje)
-    const [profileRes, walletRes, transactionsRes] = await Promise.all([
-        fetch('/api/auth/me/', fetchOptions),
-        fetch('/api/finances/wallet/', fetchOptions),
-        fetch('/api/finances/transactions/', fetchOptions)
-    ]);
+    //const [profileRes, walletRes, transactionsRes] = await Promise.all([
+    //    fetch('/api/auth/me/', fetchOptions),
+    //    fetch('/api/finances/wallet/', fetchOptions),
+    //    fetch('/api/finances/transactions/', fetchOptions)
+    //]);
 
     // Weryfikacja sesji
-    if (!profileRes.ok) {
+    //if (!profileRes.ok) {
+    //    redirect("/auth/login?session_expired=true");
+    //}
+    // Inicjalizacja klienta Axios
+    const api = getApiClient();
+
+    let userData: UserProfile = {};
+    let walletData: Wallet | null = null;
+    let transactionsData: Transaction[] = [];
+
+    try {
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
+
+        const [profileRes, walletRes, transactionsRes] = await Promise.all([
+            api.get('/api/auth/me/', config),
+            api.get('/api/finances/wallet/', config),
+            api.get('/api/finances/transactions/', config)
+        ]);
+
+        userData = profileRes.data as UserProfile;
+        walletData = walletRes.data as Wallet;
+        transactionsData = transactionsRes.data as Transaction[];
+    } catch (err) {
+        console.error(err);
         redirect("/auth/login?session_expired=true");
     }
-
     // Parsowanie odpowiedzi
-    const userData = await profileRes.json();
-    const walletData: Wallet | null = walletRes.ok ? await walletRes.json() : null;
-    const transactionsData: Transaction[] = transactionsRes.ok ? await transactionsRes.json() : [];
+    //const userData = await profileRes.json();
+    //const walletData: Wallet | null = walletRes.ok ? await walletRes.json() : null;
+    //const transactionsData: Transaction[] = transactionsRes.ok ? await transactionsRes.json() : [];
 
     const cookieStore = await cookies();
     const isInitializedCookie = cookieStore.get("wallet_initialized")?.value === "true";

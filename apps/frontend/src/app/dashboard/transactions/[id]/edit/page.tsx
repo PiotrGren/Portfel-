@@ -1,10 +1,14 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import EditTransactionForm from "./EditTransactionForm";
+import { getApiClient } from "@/common/config/axios/axios.instance";
 
 interface PageProps {
     params: Promise<{ id: string }>;
 }
+
+interface Category { id: number; name: string; type: 'EXPENSE' | 'INCOME'; }
+interface TransactionData { id: number; type: 'EXPENSE' | 'INCOME'; amount: string; date: string; category: number; description: string; is_realized: boolean; wallet: number; }
 
 export default async function EditTransactionPage({ params }: PageProps) {
     const session = await auth();
@@ -16,27 +20,24 @@ export default async function EditTransactionPage({ params }: PageProps) {
     const resolvedParams = await params;
     const id = resolvedParams.id;
 
-    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    const api = getApiClient();
+    let transactions: TransactionData[] = [];
+    let categories: Category[] = [];
 
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache
-    };
+    try {
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
-    const [transactionsRes, categoriesRes] = await Promise.all([
-        fetch('/api/finances/transactions/', fetchOptions),
-        fetch('/api/finances/categories/', fetchOptions)
-    ]);
+        const [transactionsRes, categoriesRes] = await Promise.all([
+            api.get('/api/finances/transactions/', config),
+            api.get('/api/finances/categories/', config)
+        ]);
 
-    if (!transactionsRes.ok || !categoriesRes.ok) {
+        transactions = transactionsRes.data as TransactionData[];
+        categories = categoriesRes.data as Category[];
+    } catch (err) {
+        console.error(err);
         redirect("/dashboard/transactions?error=fetch_failed");
     }
-
-    const transactions = await transactionsRes.json();
-    const categories = await categoriesRes.json();
 
     const transaction = transactions.find((t: { id: number }) => t.id === parseInt(id));
 

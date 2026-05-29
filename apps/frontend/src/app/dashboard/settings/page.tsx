@@ -1,6 +1,9 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import SettingsForm from "./SettingsForm";
+import { getApiClient } from "@/common/config/axios/axios.instance";
+
+interface UserProfile { id: number; email: string; first_name: string; last_name: string; nickname: string; preferred_currency: number; }
 
 export default async function SettingsPage() {
     const session = await auth();
@@ -9,18 +12,16 @@ export default async function SettingsPage() {
         redirect("/auth/login");
     }
 
-    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache
-    };
+    const api = getApiClient();
+    let profileData: UserProfile;
 
-    const profileRes = await fetch('/api/auth/me/', fetchOptions);
-
-    if (!profileRes.ok) {
+    try {
+        const res = await api.get('/api/auth/me/', {
+            headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        });
+        profileData = res.data as UserProfile;
+    } catch (err) {
+        console.error(err);
         return (
             <div className="min-h-screen bg-zinc-950 text-zinc-100 p-8 flex items-center justify-center">
                 <p className="text-red-400 border border-red-500/50 bg-red-500/10 p-4 rounded-xl">
@@ -29,8 +30,6 @@ export default async function SettingsPage() {
             </div>
         );
     }
-
-    const profileData = await profileRes.json();
 
     return (
         <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-8">

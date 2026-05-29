@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { FaArrowUp, FaArrowDown, FaPlus, FaArrowLeft, FaEdit } from "react-icons/fa";
 import DeleteTransactionButton from "./DeleteTransactionButton";
+import { getApiClient } from "@/common/config/axios/axios.instance";
 
 interface Transaction {
     id: number;
@@ -24,22 +25,24 @@ export default async function TransactionsPage() {
         redirect("/auth/login");
     }
 
-    //const API_URL = process.env.INTERNAL_API_URL || "http://backend:8080";
+    const api = getApiClient();
+    let transactions: Transaction[] = [];
+    let wallet: Wallet | null = null;
 
-    const fetchOptions = {
-        headers: {
-            'Authorization': `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json'
-        },
-        cache: 'no-store' as RequestCache
-    };
+    try {
+        const config = {
+            headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        };
 
-    const [transactionsRes, walletRes] = await Promise.all([
-        fetch('/api/finances/transactions/', fetchOptions),
-        fetch('/api/finances/wallet/', fetchOptions)
-    ]);
+        const [transactionsRes, walletRes] = await Promise.all([
+            api.get('/api/finances/transactions/', config),
+            api.get('/api/finances/wallet/', config)
+        ]);
 
-    if (!transactionsRes.ok) {
+        transactions = transactionsRes.data as Transaction[];
+        wallet = walletRes.data as Wallet;
+    } catch (err) {
+        console.error(err);
         return (
             <div className="min-h-screen bg-zinc-950 text-zinc-100 p-8 flex items-center justify-center">
                 <p className="text-red-400 border border-red-500/50 bg-red-500/10 p-4 rounded-xl">
@@ -48,9 +51,6 @@ export default async function TransactionsPage() {
             </div>
         );
     }
-
-    const transactions: Transaction[] = await transactionsRes.json();
-    const wallet: Wallet | null = walletRes.ok ? await walletRes.json() : null;
     const currency = wallet?.currency_symbol || 'PLN';
 
     return (
