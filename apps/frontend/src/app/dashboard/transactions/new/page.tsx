@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import TransactionForm from "./TransactionForm";
 import { getApiClient } from "@/common/config/axios/axios.instance";
 
+interface Category { id: number; name: string; type: 'EXPENSE' | 'INCOME'; user: number | null; }
+interface Wallet { id: number; }
+
 export default async function NewTransactionPage() {
     const session = await auth();
 
@@ -11,21 +14,19 @@ export default async function NewTransactionPage() {
     }
 
     const api = getApiClient();
-    let categories = [];
-    let wallet: any = null;
+    let categories: Category[] = [];
+    let wallet: Wallet | Wallet[] | null = null;
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [categoriesRes, walletRes] = await Promise.all([
             api.get('/api/finances/categories/', config),
             api.get('/api/finances/wallet/', config)
         ]);
 
-        categories = categoriesRes.data as any[];
-        wallet = walletRes.data as any;
+        categories = categoriesRes.data as Category[];
+        wallet = walletRes.data as Wallet | Wallet[];
     } catch (err) {
         console.error(err);
         redirect("/dashboard?error=categories_fetch_failed");

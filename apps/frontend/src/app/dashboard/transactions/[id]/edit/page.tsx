@@ -7,6 +7,9 @@ interface PageProps {
     params: Promise<{ id: string }>;
 }
 
+interface Category { id: number; name: string; type: 'EXPENSE' | 'INCOME'; }
+interface TransactionData { id: number; type: 'EXPENSE' | 'INCOME'; amount: string; date: string; category: number; description: string; is_realized: boolean; wallet: number; }
+
 export default async function EditTransactionPage({ params }: PageProps) {
     const session = await auth();
 
@@ -18,21 +21,19 @@ export default async function EditTransactionPage({ params }: PageProps) {
     const id = resolvedParams.id;
 
     const api = getApiClient();
-    let transactions = [];
-    let categories = [];
+    let transactions: TransactionData[] = [];
+    let categories: Category[] = [];
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [transactionsRes, categoriesRes] = await Promise.all([
             api.get('/api/finances/transactions/', config),
             api.get('/api/finances/categories/', config)
         ]);
 
-        transactions = transactionsRes.data as any[];
-        categories = categoriesRes.data as any[];
+        transactions = transactionsRes.data as TransactionData[];
+        categories = categoriesRes.data as Category[];
     } catch (err) {
         console.error(err);
         redirect("/dashboard/transactions?error=fetch_failed");

@@ -23,6 +23,8 @@ interface PageProps {
     searchParams: Promise<{ month?: string; year?: string }>;
 }
 
+interface Wallet { currency_symbol: string; }
+
 export default async function StatisticsPage({ searchParams }: PageProps) {
     const session = await auth();
 
@@ -37,12 +39,10 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
 
     const api = getApiClient();
     let report: ReportData;
-    let wallet: any = null;
+    let wallet: Wallet | null = null;
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [reportRes, walletRes] = await Promise.all([
             api.get(`/api/finances/report/?month=${month}&year=${year}`, config),
@@ -50,7 +50,7 @@ export default async function StatisticsPage({ searchParams }: PageProps) {
         ]);
 
         report = reportRes.data as ReportData;
-        wallet = walletRes.data as any;
+        wallet = walletRes.data as Wallet;
     } catch (err) {
         console.error(err);
         return (

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import SettingsForm from "./SettingsForm";
 import { getApiClient } from "@/common/config/axios/axios.instance";
 
+interface UserProfile { id: number; email: string; first_name: string; last_name: string; nickname: string; preferred_currency: number; }
+
 export default async function SettingsPage() {
     const session = await auth();
 
@@ -11,13 +13,13 @@ export default async function SettingsPage() {
     }
 
     const api = getApiClient();
-    let profileData: any;
+    let profileData: UserProfile;
 
     try {
         const res = await api.get('/api/auth/me/', {
             headers: { 'Authorization': `Bearer ${session.accessToken}` }
         });
-        profileData = res.data as any;
+        profileData = res.data as UserProfile;
     } catch (err) {
         console.error(err);
         return (

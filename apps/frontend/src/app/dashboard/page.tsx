@@ -22,6 +22,12 @@ interface Transaction {
     category_name?: string;
 }
 
+interface UserProfile {
+    first_name?: string;
+    nickname?: string;
+    email?: string;
+}
+
 export default async function DashboardPage() {
     // 1. Autoryzacja na poziomie serwera
     const session = await auth();
@@ -56,23 +62,20 @@ export default async function DashboardPage() {
     // Inicjalizacja klienta Axios
     const api = getApiClient();
 
-    let userData: any;
+    let userData: UserProfile = {};
     let walletData: Wallet | null = null;
     let transactionsData: Transaction[] = [];
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
-        // Równoległe pobieranie danych przy użyciu Axiosa
         const [profileRes, walletRes, transactionsRes] = await Promise.all([
             api.get('/api/auth/me/', config),
             api.get('/api/finances/wallet/', config),
             api.get('/api/finances/transactions/', config)
         ]);
 
-        userData = profileRes.data;
+        userData = profileRes.data as UserProfile;
         walletData = walletRes.data as Wallet;
         transactionsData = transactionsRes.data as Transaction[];
     } catch (err) {

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import CategoryManager from "./CategoryManager";
 import { getApiClient } from "@/common/config/axios/axios.instance";
 
+interface Category { id: number; name: string; type: 'EXPENSE' | 'INCOME'; user: number | null; }
+
 export default async function CategoriesPage() {
     const session = await auth();
 
@@ -11,13 +13,13 @@ export default async function CategoriesPage() {
     }
 
     const api = getApiClient();
-    let categories = [];
+    let categories: Category[] = [];
 
     try {
         const res = await api.get('/api/finances/categories/', {
             headers: { 'Authorization': `Bearer ${session.accessToken}` }
         });
-        categories = res.data as any[];
+        categories = res.data as Category[];
     } catch (error) {
         console.error(error);
         redirect("/dashboard?error=categories_fetch_failed");

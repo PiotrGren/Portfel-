@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import RecurringManager from "./RecurringManager";
 import { getApiClient } from "@/common/config/axios/axios.instance";
 
+interface Category { id: number; name: string; type: 'EXPENSE' | 'INCOME'; }
+interface RecurringPlan { id: number; amount: string; type: 'EXPENSE' | 'INCOME'; frequency: string; start_date: string; end_date: string | null; description: string; category: number; }
+interface Wallet { currency_symbol: string; }
+
 export default async function RecurringPage() {
     const session = await auth();
 
@@ -11,14 +15,12 @@ export default async function RecurringPage() {
     }
 
     const api = getApiClient();
-    let plans = [];
-    let categories = [];
-    let wallet: any = null;
+    let plans: RecurringPlan[] = [];
+    let categories: Category[] = [];
+    let wallet: Wallet | null = null;
 
     try {
-        const config = {
-            headers: { 'Authorization': `Bearer ${session.accessToken}` }
-        };
+        const config = { headers: { 'Authorization': `Bearer ${session.accessToken}` } };
 
         const [recurringRes, categoriesRes, walletRes] = await Promise.all([
             api.get('/api/finances/recurring/', config),
@@ -26,9 +28,9 @@ export default async function RecurringPage() {
             api.get('/api/finances/wallet/', config)
         ]);
 
-        plans = recurringRes.data as any[];
-        categories = categoriesRes.data as any[];
-        wallet = walletRes.data as any;
+        plans = recurringRes.data as RecurringPlan[];
+        categories = categoriesRes.data as Category[];
+        wallet = walletRes.data as Wallet;
     } catch (err) {
         console.error(err);
         return (
