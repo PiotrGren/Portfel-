@@ -28,9 +28,10 @@ interface Props {
     initialPlans: RecurringPlan[];
     categories: Category[];
     currency: string;
+    walletId: number;
 }
 
-export default function RecurringManager({ initialPlans, categories, currency }: Props) {
+export default function RecurringManager({ initialPlans, categories, currency, walletId }: Props) {
     const router = useRouter();
     const { data: session } = useSession();
     
@@ -77,7 +78,8 @@ export default function RecurringManager({ initialPlans, categories, currency }:
                 frequency: formData.frequency,
                 start_date: formData.start_date,
                 end_date: formData.has_end_date ? formData.end_date : null,
-                description: formData.description
+                description: formData.description,
+                wallet: walletId
             };
 
             await api.post('/api/finances/recurring/', payload);
